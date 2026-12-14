@@ -1,0 +1,28 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.luma</groupId>
+        <artifactId>luma</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>luma-agent-biz</module>
+    </modules>
+
+    <artifactId>luma-agent</artifactId>
+    <name>${project.artifactId}</name>
+    <description>AI Agent 服务（多 Agent 协作：内容理解 + 内容审核 + 创作助手 + 编排层）</description>
+
+    <!-- Spring AI 1.0 需要新版 Spring Boot，版本覆盖仅用于 Agent 模块。 -->
+    <properties>
+        <spring-boot.version>3.5.0</spring-boot.version>
+        <spring-cloud.version>2025.0.0</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
+        <jackson.version>2.19.0</jackson.version>
+    </properties>
+
+</project>

@@ -1,0 +1,124 @@
+name: luma-extra
+
+services:
+  elasticsearch:
+    build:
+      context: ./elasticsearch
+      dockerfile: Dockerfile
+    image: luma-elasticsearch-ik:7.12.1
+    container_name: luma-elasticsearch
+    restart: unless-stopped
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      TZ: "Asia/Shanghai"
+    volumes:
+      - luma_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: luma-cassandra
+    restart: unless-stopped
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: "luma-cluster"
+      CASSANDRA_DC: "datacenter1"
+      CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
+      MAX_HEAP_SIZE: "512M"
+      HEAP_NEWSIZE: "128M"
+      TZ: "Asia/Shanghai"
+    volumes:
+      - luma_cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+  minio:
+    image: bitnamilegacy/minio:latest
+    container_name: luma-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: "luma"
+      MINIO_ROOT_PASSWORD: "luma"
+      MINIO_DEFAULT_BUCKETS: "luma:public"
+      TZ: "Asia/Shanghai"
+    volumes:
+      - luma_minio_data:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  canal:
+    image: canal/canal-server:v1.1.7
+    container_name: luma-canal
+    restart: unless-stopped
+    ports:
+      - "11111:11111"
+    environment:
+      canal.destinations: "example"
+      canal.instance.master.address: "luma-mysql:3306"
+      canal.instance.dbUsername: "canal"
+      canal.instance.dbPassword: "canal"
+      canal.instance.connectionCharset: "UTF-8"
+      canal.instance.tsdb.enable: "true"
+      canal.instance.gtidon: "false"
+      canal.instance.filter.regex: "luma\\.t_note,luma\\.t_user"
+      TZ: "Asia/Shanghai"
+    networks:
+      - default
+      - luma-core_default
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/11111'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  xxl-job-admin:
+    image: xuxueli/xxl-job-admin:2.4.1
+    container_name: luma-xxl-job-admin
+    restart: unless-stopped
+    ports:
+      - "7777:8080"
+    environment:
+      TZ: "Asia/Shanghai"
+      PARAMS: >-
+        --spring.datasource.url=jdbc:mysql://luma-mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+        --spring.datasource.username=root
+        --spring.datasource.password=123456
+        --xxl.job.accessToken=default_token
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - default
+      - luma-core_default
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/xxl-job-admin/toLogin || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+networks:
+  luma-core_default:
+    external: true
+
+volumes:
+  luma_es_data:
+  luma_cassandra_data:
+  luma_minio_data:
