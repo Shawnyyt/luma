@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #ff2442;
+  --color-brand-hover: #e61e3a;
+  --color-brand-soft: #fff1f3;
+}
+
+@layer base {
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #171717;
+  }
+}
+
+/* ES 搜索关键词高亮样式 */
+.es-highlight em,
+.es-highlight strong,
+.es-highlight span {
+  color: #ff2442;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Markdown 内容排版（AI 助手 / 搜索总结） */
+.markdown-body {
+  font-size: 0.925rem;
+  line-height: 1.7;
+  color: #262626;
+}
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  font-weight: 600;
+  color: #171717;
+  margin-top: 0.9em;
+  margin-bottom: 0.4em;
+}
+.markdown-body h2 {
+  font-size: 1.08rem;
+}
+.markdown-body h3 {
+  font-size: 0.98rem;
+}
+.markdown-body p {
+  margin-bottom: 0.6em;
+}
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.3em;
+  margin-bottom: 0.6em;
+}
+.markdown-body ul {
+  list-style-type: disc;
+}
+.markdown-body ol {
+  list-style-type: decimal;
+}
+.markdown-body li {
+  margin-bottom: 0.25em;
+}
+.markdown-body code {
+  background-color: #f5f5f5;
+  padding: 0.12em 0.35em;
+  border-radius: 0.3rem;
+  font-size: 0.85em;
+}
+.markdown-body pre {
+  background-color: #171717;
+  color: #f5f5f5;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.markdown-body blockquote {
+  border-left: 3px solid #ff2442;
+  padding-left: 0.85rem;
+  color: #525252;
+  margin: 0.6rem 0;
+}
+
+/* 隐藏滚动条辅助类 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
